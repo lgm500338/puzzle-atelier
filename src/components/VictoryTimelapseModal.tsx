@@ -6,6 +6,8 @@ import type { PieceSprite } from '../utils/jigsawEngine';
 import { soundEngine } from '../utils/sound';
 import {
   MATERIAL_STYLES,
+  SLAB_VIEWS,
+  type SlabView,
   type MaterialPiece,
   type MaterialStyle,
   canvasToBlob,
@@ -377,7 +379,8 @@ const SaveShareSheet: React.FC<SaveShareSheetProps> = ({
   t,
   onClose,
 }) => {
-  const [style, setStyle] = useState<MaterialStyle>('tile');
+  const [style, setStyle] = useState<MaterialStyle>('glass');
+  const [view, setView] = useState<SlabView>('front');
   const [thumbs, setThumbs] = useState<Partial<Record<MaterialStyle, string>>>({});
   const [preview, setPreview] = useState<string | null>(null);
   const [busy, setBusy] = useState<'save' | 'share' | null>(null);
@@ -404,14 +407,15 @@ const SaveShareSheet: React.FC<SaveShareSheetProps> = ({
 
   const render = React.useCallback(
     (st: MaterialStyle, outWidth: number) =>
-      renderMaterialArtwork({ style: st, source: sourceCanvas, boardW, boardH, pieces, outWidth }),
-    [sourceCanvas, boardW, boardH, pieces]
+      renderMaterialArtwork({ style: st, view, source: sourceCanvas, boardW, boardH, pieces, outWidth }),
+    [sourceCanvas, boardW, boardH, pieces, view]
   );
 
   // Small thumbnails for every style (rendered one per frame so the UI stays responsive)
   useEffect(() => {
     let cancelled = false;
     let i = 0;
+    setThumbs((prev) => ({ original: prev.original, jigsaw: prev.jigsaw }));
     const next = () => {
       if (cancelled || i >= MATERIAL_STYLES.length) return;
       const st = MATERIAL_STYLES[i++];
@@ -436,22 +440,23 @@ const SaveShareSheet: React.FC<SaveShareSheetProps> = ({
 
   // Full-size files are prepared ahead of the tap, because phones only allow the
   // share sheet to open within a few seconds of the user's tap.
-  const blobCache = useRef(new Map<MaterialStyle, Promise<Blob>>());
+  const blobCache = useRef(new Map<string, Promise<Blob>>());
   const makeFullBlob = React.useCallback(
     (st: MaterialStyle) => {
-      const hit = blobCache.current.get(st);
+      const key = `${st}-${view}`;
+      const hit = blobCache.current.get(key);
       if (hit) return hit;
-      const width = Math.min(3200, Math.max(1600, sourceCanvas.width));
+      const width = Math.min(2800, Math.max(1800, sourceCanvas.width));
       const canvas = render(st, st === 'original' ? sourceCanvas.width : width);
       const p =
         st === 'original' || st === 'jigsaw'
           ? canvasToBlob(canvas, 'image/png')
           : canvasToBlob(canvas, 'image/jpeg', 0.93);
-      blobCache.current.set(st, p);
-      p.catch(() => blobCache.current.delete(st));
+      blobCache.current.set(key, p);
+      p.catch(() => blobCache.current.delete(key));
       return p;
     },
-    [render, sourceCanvas]
+    [render, sourceCanvas, view]
   );
 
   useEffect(() => {
@@ -463,7 +468,7 @@ const SaveShareSheet: React.FC<SaveShareSheetProps> = ({
   }, [preview, style, makeFullBlob]);
 
   const fileName = (blob: Blob) =>
-    `puzzle-atelier_${pieceCount}_${style}_${Date.now().toString(36)}.${blob.type === 'image/png' ? 'png' : 'jpg'}`;
+    `puzzle-atelier_${pieceCount}_${style}-${view}_${Date.now().toString(36)}.${blob.type === 'image/png' ? 'png' : 'jpg'}`;
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -530,6 +535,33 @@ const SaveShareSheet: React.FC<SaveShareSheetProps> = ({
             )}
           </div>
         </div>
+
+        {style !== 'original' && style !== 'jigsaw' && (
+          <div className="px-5 pt-4">
+            <div
+              className={`grid grid-cols-2 p-1 rounded-xl border ${
+                isLightBoard ? 'bg-slate-100 border-slate-200' : 'bg-slate-900 border-slate-800'
+              }`}
+            >
+              {SLAB_VIEWS.map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  onClick={() => setView(v)}
+                  className={`min-h-[38px] rounded-lg text-sm font-semibold transition ${
+                    view === v
+                      ? 'bg-amber-500 text-slate-950'
+                      : isLightBoard
+                        ? 'text-slate-600'
+                        : 'text-slate-300'
+                  }`}
+                >
+                  {v === 'front' ? t.viewFront : t.viewTilt}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         <div className="px-5 pt-4 grid grid-cols-3 gap-2.5">
           {MATERIAL_STYLES.map((st) => {

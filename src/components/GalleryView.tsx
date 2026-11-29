@@ -99,7 +99,7 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
   onDeleteSavedGame,
   onStartGame,
 }) => {
-  const [activeTab, setActiveTab] = useState<GalleryTab>('all');
+  const [activeTab, setActiveTab] = useState<GalleryTab>('infinite');
   const [currentPage, setCurrentPage] = useState(1);
   const [langMenuOpen, setLangMenuOpen] = useState(false);
 
@@ -119,9 +119,8 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
 
   const tabs: Array<{ id: GalleryTab; label: string }> = useMemo(
     () => [
-      { id: 'all', label: t.catAll },
-      { id: 'daily', label: t.todayPuzzle },
       { id: 'infinite', label: t.catInfinite },
+      { id: 'daily', label: t.todayPuzzle },
     ],
     [t]
   );
@@ -151,18 +150,27 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
     pageNumbers,
   } = useMemo(() => getLockedPageSlice(categoryPool, currentPage, 4), [categoryPool, currentPage]);
 
-  const infiniteSeeds = useMemo(() => {
+  // Curated pictures (my photos + built-in collection) come first, then endless generated ones.
+  const infiniteItems = useMemo(() => {
     if (activeTab !== 'infinite') return [];
     const start = (Math.max(1, currentPage) - 1) * INFINITE_PAGE_SIZE;
-    return Array.from({ length: INFINITE_PAGE_SIZE }, (_, i) => start + i);
-  }, [activeTab, currentPage]);
+    return Array.from({ length: INFINITE_PAGE_SIZE }, (_, i) => {
+      const k = start + i;
+      if (k < allPhotos.length) return { key: allPhotos[k].id, seed: -1, curated: allPhotos[k] };
+      return { key: `${infiniteMode}-${k - allPhotos.length}`, seed: k - allPhotos.length, curated: null };
+    });
+  }, [activeTab, currentPage, allPhotos, infiniteMode]);
 
   const infiniteThumbs = useMemo(
     () =>
-      infiniteSeeds.map((seed) =>
-        infiniteMode === 'art' ? getArtworkThumb(seed) : getPhotoUrl(seed, 480, 360)
+      infiniteItems.map((it) =>
+        it.curated
+          ? it.curated.imageUrl
+          : infiniteMode === 'art'
+            ? getArtworkThumb(it.seed)
+            : getPhotoUrl(it.seed, 480, 360)
       ),
-    [infiniteSeeds, infiniteMode]
+    [infiniteItems, infiniteMode]
   );
 
   const openInfiniteItem = (seed: number) => {
@@ -234,7 +242,7 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
         createdAt: Date.now(),
       };
       await onUploadPhoto(newPhoto);
-      setActiveTab('all');
+      setActiveTab('infinite');
       setCurrentPage(1);
       openSetupForPuzzle(newPhoto, DIFFICULTY_PRESETS[2]);
     } catch (err) {
@@ -525,34 +533,45 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
             </p>
 
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-              {infiniteSeeds.map((seed, i) => (
-                <button
-                  key={`${infiniteMode}-${seed}`}
-                  type="button"
-                  onClick={() => openInfiniteItem(seed)}
-                  className={`group relative block w-full aspect-[4/3] rounded-2xl overflow-hidden border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
-                    isLight
-                      ? 'bg-slate-200 border-slate-200 hover:border-amber-400 shadow-sm'
-                      : 'bg-slate-900 border-slate-800 hover:border-amber-400/50 shadow-md'
-                  }`}
-                  aria-label="Puzzle"
-                >
-                  <img
-                    src={infiniteThumbs[i]}
-                    alt=""
-                    loading="lazy"
-                    referrerPolicy="no-referrer"
-                    onError={(e) => {
-                      const img = e.currentTarget;
-                      if (infiniteMode === 'photo' && !img.dataset.fallback) {
-                        img.dataset.fallback = '1';
-                        img.src = getArtworkThumb(seed);
-                      }
-                    }}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
-                  <JigsawOverlayLines className="opacity-45 group-hover:opacity-85 transition-opacity" />
-                </button>
+              {infiniteItems.map((it, i) => (
+                <div key={it.key} className="relative">
+                  <button
+                    type="button"
+                    onClick={() => (it.curated ? openSetupForPuzzle(it.curated) : openInfiniteItem(it.seed))}
+                    className={`group relative block w-full aspect-[4/3] rounded-2xl overflow-hidden border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+                      isLight
+                        ? 'bg-slate-200 border-slate-200 hover:border-amber-400 shadow-sm'
+                        : 'bg-slate-900 border-slate-800 hover:border-amber-400/50 shadow-md'
+                    }`}
+                    aria-label="Puzzle"
+                  >
+                    <img
+                      src={infiniteThumbs[i]}
+                      alt=""
+                      loading="lazy"
+                      referrerPolicy="no-referrer"
+                      onError={(e) => {
+                        const img = e.currentTarget;
+                        if (!it.curated && infiniteMode === 'photo' && !img.dataset.fallback) {
+                          img.dataset.fallback = '1';
+                          img.src = getArtworkThumb(it.seed);
+                        }
+                      }}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    />
+                    <JigsawOverlayLines className="opacity-45 group-hover:opacity-85 transition-opacity" />
+                  </button>
+                  {it.curated?.isCustom && (
+                    <button
+                      type="button"
+                      onClick={() => onDeleteCustomPhoto(it.curated!.id)}
+                      className="absolute top-2 right-2 w-8 h-8 rounded-lg bg-slate-950/75 text-slate-300 hover:text-rose-400 flex items-center justify-center backdrop-blur-sm transition"
+                      aria-label={t.deletePhoto}
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
               ))}
             </div>
 

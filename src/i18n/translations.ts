@@ -102,6 +102,8 @@ export interface UIStrings {
   infinitePhotoOffline: string;
   infiniteHint: string;
   shareText: string;
+  viewFront: string;
+  viewTilt: string;
   playAgain: string;
   toGallery: string;
   installApp: string;
@@ -204,6 +206,8 @@ const KO: UIStrings = {
   infinitePhotoOffline: "사진은 인터넷 연결이 필요해요. 그림은 오프라인에서도 무한으로 만들어져요.",
   infiniteHint: "페이지를 넘길 때마다 새 작품이 끝없이 나와요",
   shareText: "퍼즐 아틀리에에서 완성한 작품이에요!",
+  viewFront: "정면 입체",
+  viewTilt: "3D 회전",
   playAgain: '새로 풀기',
   toGallery: '갤러리',
   installApp: '앱 설치',
@@ -324,6 +328,8 @@ const EN: UIStrings = {
   infinitePhotoOffline: "Photos need an internet connection. Art is generated endlessly, even offline.",
   infiniteHint: "Every page brings brand-new artworks, forever",
   shareText: "I finished this in Puzzle Atelier!",
+  viewFront: "Front",
+  viewTilt: "3D Tilt",
   playAgain: 'Play Again',
   toGallery: 'Gallery',
   installApp: 'Install',
@@ -445,6 +451,8 @@ const ES: UIStrings = {
   infinitePhotoOffline: "Las fotos necesitan internet. El arte se genera sin fin, incluso sin conexión.",
   infiniteHint: "Cada página trae obras nuevas, sin fin",
   shareText: "¡Lo terminé en Puzzle Atelier!",
+  viewFront: "Frontal",
+  viewTilt: "Giro 3D",
   playAgain: 'Jugar otra vez',
   toGallery: 'Galería',
   installApp: 'Instalar',
@@ -566,6 +574,8 @@ const JA: UIStrings = {
   infinitePhotoOffline: "写真はインターネット接続が必要です。アートはオフラインでも無限に生成されます。",
   infiniteHint: "ページをめくるたびに新しい作品が無限に",
   shareText: "パズルアトリエで完成させました！",
+  viewFront: "正面",
+  viewTilt: "3D回転",
   playAgain: 'もう一度',
   toGallery: 'ギャラリー',
   installApp: 'インストール',
@@ -684,6 +694,8 @@ const FR: UIStrings = {
   infinitePhotoOffline: "Les photos nécessitent internet. L’art est généré à l’infini, même hors ligne.",
   infiniteHint: "Chaque page apporte de nouvelles œuvres, sans fin",
   shareText: "Terminé dans Puzzle Atelier !",
+  viewFront: "Face",
+  viewTilt: "Rotation 3D",
   playAgain: 'Rejouer',
   toGallery: 'Galerie',
   installApp: 'Installer',
@@ -802,6 +814,8 @@ const DE: UIStrings = {
   infinitePhotoOffline: "Fotos brauchen Internet. Kunst wird endlos erzeugt, auch offline.",
   infiniteHint: "Jede Seite bringt neue Kunstwerke – endlos",
   shareText: "In Puzzle Atelier gelöst!",
+  viewFront: "Frontal",
+  viewTilt: "3D-Drehung",
   playAgain: 'Nochmal',
   toGallery: 'Galerie',
   installApp: 'Installieren',
@@ -920,6 +934,8 @@ const PT: UIStrings = {
   infinitePhotoOffline: "Fotos precisam de internet. A arte é gerada sem fim, mesmo offline.",
   infiniteHint: "Cada página traz novas obras, sem fim",
   shareText: "Terminei no Puzzle Atelier!",
+  viewFront: "Frontal",
+  viewTilt: "Giro 3D",
   playAgain: 'Jogar de novo',
   toGallery: 'Galeria',
   installApp: 'Instalar',
@@ -1038,6 +1054,8 @@ const IT: UIStrings = {
   infinitePhotoOffline: "Le foto richiedono internet. L’arte è generata all’infinito, anche offline.",
   infiniteHint: "Ogni pagina porta nuove opere, senza fine",
   shareText: "Completato in Puzzle Atelier!",
+  viewFront: "Frontale",
+  viewTilt: "Rotazione 3D",
   playAgain: 'Gioca ancora',
   toGallery: 'Galleria',
   installApp: 'Installa',

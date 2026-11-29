@@ -221,12 +221,25 @@ export const VictoryTimelapseModal: React.FC<VictoryTimelapseModalProps> = ({
 
         {/* Timelapse Canvas */}
         <div className={`p-4 sm:p-5 ${isLightBoard ? 'bg-slate-50' : 'bg-slate-950/60'}`}>
+          {/* Glass-tile slab: thin raised rim + visible thickness + glossy surface */}
           <div
-            className={`relative rounded-2xl overflow-hidden border bg-slate-950 flex items-center justify-center ${
-              isLightBoard ? 'border-slate-200' : 'border-slate-800'
-            }`}
+            className="relative rounded-2xl overflow-hidden bg-slate-950 flex items-center justify-center mr-1.5 mb-1.5"
+            style={{
+              boxShadow:
+                '1px 1px 0 #b7d2ce, 2px 2px 0 #a3c4bf, 3px 3px 0 #8fb5b0, 4px 4px 0 #7ba6a1, 5px 5px 0 #6a9893, 10px 16px 26px rgba(0,0,0,0.35)',
+            }}
           >
             <canvas ref={canvasRef} className="w-full max-h-[44vh] object-contain block" />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 rounded-2xl"
+              style={{
+                background:
+                  'linear-gradient(125deg, rgba(255,255,255,0.32) 0%, rgba(255,255,255,0.08) 26%, rgba(255,255,255,0) 30%, rgba(255,255,255,0) 62%, rgba(255,255,255,0.12) 66%, rgba(255,255,255,0) 72%), linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 16%)',
+                boxShadow:
+                  'inset 2px 2px 0 rgba(255,255,255,0.85), inset -2px -2px 0 rgba(30,70,70,0.45), inset 0 0 0 3px rgba(255,255,255,0.18), inset 0 0 40px rgba(70,130,125,0.25)',
+              }}
+            />
           </div>
 
           <div className="mt-3 flex items-center justify-between gap-2">
@@ -450,7 +463,7 @@ const SaveShareSheet: React.FC<SaveShareSheetProps> = ({
   }, [preview, style, makeFullBlob]);
 
   const fileName = (blob: Blob) =>
-    `${puzzleTitle.replace(/[^\p{L}\p{N}_-]+/gu, '_')}_${pieceCount}_${style}.${blob.type === 'image/png' ? 'png' : 'jpg'}`;
+    `puzzle-atelier_${pieceCount}_${style}_${Date.now().toString(36)}.${blob.type === 'image/png' ? 'png' : 'jpg'}`;
 
   const showToast = (msg: string) => {
     setToast(msg);

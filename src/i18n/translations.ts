@@ -907,7 +907,7 @@ const PT: UIStrings = {
   styleOriginal: "Foto original",
   styleJigsaw: "Quebra-cabeça",
   styleTile: "Azulejo",
-  styleGlass: "Vidrio",
+  styleGlass: "Vidro",
   styleWood: "Madeira entalhada",
   styleGold: "Juntas de ouro",
   rendering: "Criando obra...",

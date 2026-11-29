@@ -169,11 +169,6 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
     [infiniteSeeds, infiniteMode]
   );
 
-  const infinitePageNumbers = useMemo(() => {
-    const start = Math.floor((Math.max(1, currentPage) - 1) / 5) * 5 + 1;
-    return [start, start + 1, start + 2, start + 3, start + 4];
-  }, [currentPage]);
-
   const openInfiniteItem = (seed: number) => {
     const photo: PuzzlePhoto =
       infiniteMode === 'art'
@@ -561,19 +556,16 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
                   <JigsawOverlayLines className="opacity-45 group-hover:opacity-85 transition-opacity" />
-                  <span className="absolute left-2 bottom-2 px-2 py-0.5 rounded-md bg-slate-950/65 text-[11px] font-semibold text-white backdrop-blur-sm">
-                    {infiniteMode === 'art' ? artTitleForSeed(seed) : `#${seed + 1}`}
-                  </span>
                 </button>
               ))}
             </div>
 
-            <div className="pt-1 flex items-center justify-center gap-1.5 sm:gap-2">
+            <div className="pt-1 flex items-center justify-center gap-4">
               <button
                 type="button"
                 disabled={currentPage <= 1}
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                className={`min-h-[42px] min-w-[42px] flex items-center justify-center rounded-xl border transition disabled:opacity-40 ${
+                className={`min-h-[46px] min-w-[88px] flex items-center justify-center rounded-xl border transition disabled:opacity-40 ${
                   isLight
                     ? 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
                     : 'border-slate-800 bg-[#161e2e] text-slate-200 hover:bg-slate-800'
@@ -582,26 +574,10 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
-              {infinitePageNumbers.map((num) => (
-                <button
-                  key={num}
-                  type="button"
-                  onClick={() => setCurrentPage(num)}
-                  className={`min-h-[42px] min-w-[42px] px-2 rounded-xl text-sm font-bold tabular-nums transition ${
-                    num === currentPage
-                      ? 'bg-amber-500 text-slate-950 shadow-md'
-                      : isLight
-                        ? 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
-                        : 'bg-[#161e2e] border border-slate-800 text-slate-300 hover:bg-slate-800 hover:text-white'
-                  }`}
-                >
-                  {num.toLocaleString()}
-                </button>
-              ))}
               <button
                 type="button"
                 onClick={() => setCurrentPage((p) => p + 1)}
-                className={`min-h-[42px] min-w-[42px] flex items-center justify-center rounded-xl border transition ${
+                className={`min-h-[46px] min-w-[88px] flex items-center justify-center rounded-xl border transition ${
                   isLight
                     ? 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
                     : 'border-slate-800 bg-[#161e2e] text-slate-200 hover:bg-slate-800'

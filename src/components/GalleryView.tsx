@@ -319,6 +319,17 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
                 {tab.label}
               </button>
             ))}
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={isUploading}
+              className={`whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 py-1 border-b-2 border-transparent font-semibold ${
+                isLight ? 'text-amber-600 hover:text-amber-700' : 'text-amber-300 hover:text-amber-200'
+              }`}
+            >
+              <Camera className="w-4 h-4" />
+              {t.myPhotoArtTab}
+            </button>
           </nav>
 
           <div className="flex items-center gap-2 shrink-0">
@@ -415,6 +426,19 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
               {tab.label}
             </button>
           ))}
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={isUploading}
+            className={`min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 border ${
+              isLight
+                ? 'border-amber-400 bg-amber-50 text-amber-700 hover:bg-amber-100'
+                : 'border-amber-400/60 bg-amber-500/15 text-amber-300 hover:bg-amber-500/25'
+            }`}
+          >
+            <Camera className="w-3.5 h-3.5" />
+            {isUploading ? t.uploading : t.myPhotoArtTab}
+          </button>
         </div>
       </header>
 

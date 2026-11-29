@@ -104,6 +104,7 @@ export interface UIStrings {
   shareText: string;
   viewFront: string;
   viewTilt: string;
+  myPhotoArtTab: string;
   playAgain: string;
   toGallery: string;
   installApp: string;
@@ -125,7 +126,7 @@ const KO: UIStrings = {
   appName: '퍼즐 아틀리에',
   todayPuzzle: '오늘의 퍼즐',
   playToday: '시작하기',
-  myPhotoCta: '내 사진으로 퍼즐 만들기',
+  myPhotoCta: '내 사진으로 퍼즐 작품 만들기',
   myPhotoSub: '앨범 · 카메라',
   uploading: '불러오는 중...',
   continuePlaying: '이어서 풀기',
@@ -208,6 +209,7 @@ const KO: UIStrings = {
   shareText: "퍼즐 아틀리에에서 완성한 작품이에요!",
   viewFront: "정면 입체",
   viewTilt: "3D 회전",
+  myPhotoArtTab: "내 사진으로 퍼즐작품",
   playAgain: '새로 풀기',
   toGallery: '갤러리',
   installApp: '앱 설치',
@@ -330,6 +332,7 @@ const EN: UIStrings = {
   shareText: "I finished this in Puzzle Atelier!",
   viewFront: "Front",
   viewTilt: "3D Tilt",
+  myPhotoArtTab: "My Photo Artwork",
   playAgain: 'Play Again',
   toGallery: 'Gallery',
   installApp: 'Install',
@@ -453,6 +456,7 @@ const ES: UIStrings = {
   shareText: "¡Lo terminé en Puzzle Atelier!",
   viewFront: "Frontal",
   viewTilt: "Giro 3D",
+  myPhotoArtTab: "Obra con mi foto",
   playAgain: 'Jugar otra vez',
   toGallery: 'Galería',
   installApp: 'Instalar',
@@ -576,6 +580,7 @@ const JA: UIStrings = {
   shareText: "パズルアトリエで完成させました！",
   viewFront: "正面",
   viewTilt: "3D回転",
+  myPhotoArtTab: "写真でパズル作品",
   playAgain: 'もう一度',
   toGallery: 'ギャラリー',
   installApp: 'インストール',
@@ -696,6 +701,7 @@ const FR: UIStrings = {
   shareText: "Terminé dans Puzzle Atelier !",
   viewFront: "Face",
   viewTilt: "Rotation 3D",
+  myPhotoArtTab: "Œuvre de ma photo",
   playAgain: 'Rejouer',
   toGallery: 'Galerie',
   installApp: 'Installer',
@@ -816,6 +822,7 @@ const DE: UIStrings = {
   shareText: "In Puzzle Atelier gelöst!",
   viewFront: "Frontal",
   viewTilt: "3D-Drehung",
+  myPhotoArtTab: "Foto-Kunstwerk",
   playAgain: 'Nochmal',
   toGallery: 'Galerie',
   installApp: 'Installieren',
@@ -936,6 +943,7 @@ const PT: UIStrings = {
   shareText: "Terminei no Puzzle Atelier!",
   viewFront: "Frontal",
   viewTilt: "Giro 3D",
+  myPhotoArtTab: "Obra com minha foto",
   playAgain: 'Jogar de novo',
   toGallery: 'Galeria',
   installApp: 'Instalar',
@@ -1056,6 +1064,7 @@ const IT: UIStrings = {
   shareText: "Completato in Puzzle Atelier!",
   viewFront: "Frontale",
   viewTilt: "Rotazione 3D",
+  myPhotoArtTab: "Opera dalla mia foto",
   playAgain: 'Gioca ancora',
   toGallery: 'Galleria',
   installApp: 'Installa',

@@ -122,10 +122,6 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
       { id: 'all', label: t.catAll },
       { id: 'daily', label: t.todayPuzzle },
       { id: 'infinite', label: t.catInfinite },
-      { id: 'landmarks', label: t.catLandmarks },
-      { id: 'nature', label: t.catNature },
-      { id: 'life_art', label: t.catLifeArt },
-      { id: 'space_ocean', label: t.catSpaceOcean },
     ],
     [t]
   );

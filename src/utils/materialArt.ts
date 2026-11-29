@@ -264,6 +264,31 @@ function buildFaceTexture(input: MaterialRenderInput, look: SlabLook, faceW: num
   ctx.restore();
   drawSurface(ctx, st, 0, 0, faceW, faceH);
 
+  // Gold: a thick gilded frame band around the picture
+  if (st === 'gold') {
+    const fb = Math.max(4, Math.round(Math.min(faceW, faceH) * 0.06));
+    const gg = ctx.createLinearGradient(0, 0, faceW, faceH);
+    gg.addColorStop(0, '#fff1b8');
+    gg.addColorStop(0.2, '#d9a52c');
+    gg.addColorStop(0.45, '#f7dc86');
+    gg.addColorStop(0.7, '#a8740f');
+    gg.addColorStop(1, '#f0cc6a');
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, faceW, faceH);
+    ctx.rect(fb, fb, faceW - fb * 2, faceH - fb * 2);
+    ctx.fillStyle = gg;
+    ctx.fill('evenodd');
+    // inner lip shading so the frame looks raised above the picture
+    ctx.strokeStyle = 'rgba(90,60,5,0.75)';
+    ctx.lineWidth = Math.max(1, fb * 0.12);
+    ctx.strokeRect(fb, fb, faceW - fb * 2, faceH - fb * 2);
+    ctx.strokeStyle = 'rgba(255,245,200,0.8)';
+    ctx.lineWidth = Math.max(1, fb * 0.06);
+    ctx.strokeRect(fb * 0.5, fb * 0.5, faceW - fb, faceH - fb);
+    ctx.restore();
+  }
+
   // Bevel: four mitred bands, lit from the top-left.
   const b = Math.max(3, Math.round(Math.min(faceW, faceH) * 0.035));
   const band = (pts: number[], x0: number, y0: number, x1: number, y1: number, color: string, alpha: number) => {
@@ -491,72 +516,49 @@ export function renderMaterialArtwork(input: MaterialRenderInput): HTMLCanvasEle
 
   const look = LOOKS[style];
   // Texture at roughly the final size
-  const faceW = Math.round(outWidth * (view === 'tilt' ? 0.82 : 0.84));
+  // Fit the long side, so portrait photos don't make very tall images
+  const longSide = outWidth * (view === 'tilt' ? 0.76 : 0.8);
+  const faceW = Math.round(boardW >= boardH ? longSide : (longSide * boardW) / boardH);
   const faceH = Math.round((faceW * boardH) / boardW);
   const tex = buildFaceTexture(input, look, faceW, faceH);
-  const depth = Math.round(faceW * (view === 'tilt' ? 0.075 : 0.045));
+  const depth = Math.round(Math.max(faceW, faceH) * (view === 'tilt' ? 0.075 : 0.045) * (style === 'gold' ? 1.35 : 1));
   const obj = renderSlabObject(tex, look, view, depth);
 
-  // fit object + reflection into the output
-  const reflectH = obj.baseY * 0.32;
-  const margin = outWidth * 0.06;
+  // fit object into the output with an even glow on all four sides
+  const margin = outWidth * 0.1;
   const scale = Math.min(1, (outWidth - margin * 2) / obj.canvas.width);
   const ow = obj.canvas.width * scale, oh = obj.canvas.height * scale;
   out.width = outWidth;
-  out.height = Math.round(oh + reflectH * scale + margin * 2);
+  out.height = Math.round(oh + margin * 2);
   const ox = (outWidth - ow) / 2, oy = margin;
   const dark = style === 'gold';
 
   // studio background
   const bg = ctx.createLinearGradient(0, 0, 0, out.height);
   bg.addColorStop(0, look.background[0]);
-  bg.addColorStop(0.72, look.background[1]);
-  bg.addColorStop(1, look.background[0]);
+  bg.addColorStop(1, look.background[1]);
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, out.width, out.height);
 
-  // soft light bloom behind the slab (빛 번짐)
-  const glow = ctx.createRadialGradient(out.width / 2, oy + oh * 0.45, 0, out.width / 2, oy + oh * 0.45, Math.max(ow, oh) * 0.75);
-  glow.addColorStop(0, dark ? 'rgba(255,210,120,0.28)' : 'rgba(255,255,255,0.85)');
-  glow.addColorStop(1, dark ? 'rgba(255,210,120,0)' : 'rgba(255,255,255,0)');
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, out.width, out.height);
-
-  // contact shadow
-  const baseY = oy + obj.baseY * scale;
+  // even glow around all four sides (빛 번짐)
+  const glowColor = dark
+    ? 'rgba(255,196,70,0.75)'
+    : style === 'glass'
+      ? 'rgba(120,190,185,0.45)'
+      : style === 'wood'
+        ? 'rgba(150,100,50,0.35)'
+        : 'rgba(40,45,60,0.30)';
   ctx.save();
-  ctx.filter = `blur(${Math.max(2, outWidth * 0.012)}px)`;
-  ctx.fillStyle = dark ? 'rgba(0,0,0,0.6)' : 'rgba(30,35,45,0.35)';
-  ctx.beginPath();
-  ctx.ellipse(out.width / 2, baseY - oh * 0.01, ow * 0.46, Math.max(3, oh * 0.035), 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-
-  // reflection (PowerPoint "반사")
-  const refl = document.createElement('canvas');
-  refl.width = Math.ceil(ow);
-  refl.height = Math.ceil(reflectH * scale);
-  const rctx = refl.getContext('2d')!;
-  rctx.save();
-  rctx.translate(0, oh);
-  rctx.scale(1, -1);
-  rctx.drawImage(obj.canvas, 0, 0, ow, oh);
-  rctx.restore();
-  rctx.globalCompositeOperation = 'destination-in';
-  const fade = rctx.createLinearGradient(0, 0, 0, refl.height);
-  fade.addColorStop(0, 'rgba(0,0,0,0.32)');
-  fade.addColorStop(1, 'rgba(0,0,0,0)');
-  rctx.fillStyle = fade;
-  rctx.fillRect(0, 0, refl.width, refl.height);
-  ctx.drawImage(refl, ox, baseY - (oh - obj.baseY * scale) + 1);
-
-  // the slab with a soft drop shadow
-  ctx.save();
-  ctx.shadowColor = dark ? 'rgba(0,0,0,0.7)' : 'rgba(20,25,35,0.35)';
-  ctx.shadowBlur = outWidth * 0.03;
-  ctx.shadowOffsetY = outWidth * 0.012;
+  ctx.shadowColor = glowColor;
+  ctx.shadowBlur = outWidth * (dark ? 0.06 : 0.045);
   ctx.drawImage(obj.canvas, ox, oy, ow, oh);
+  if (dark) {
+    ctx.shadowBlur = outWidth * 0.025;
+    ctx.shadowColor = 'rgba(255,220,130,0.8)';
+    ctx.drawImage(obj.canvas, ox, oy, ow, oh);
+  }
   ctx.restore();
+  ctx.drawImage(obj.canvas, ox, oy, ow, oh);
 
   return out;
 }

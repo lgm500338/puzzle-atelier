@@ -225,13 +225,13 @@ export const VictoryTimelapseModal: React.FC<VictoryTimelapseModalProps> = ({
         <div className={`p-4 sm:p-5 ${isLightBoard ? 'bg-slate-50' : 'bg-slate-950/60'}`}>
           {/* Glass-tile slab: thin raised rim + visible thickness + glossy surface */}
           <div
-            className="relative rounded-2xl overflow-hidden bg-slate-950 flex items-center justify-center mr-1.5 mb-1.5"
+            className="relative w-fit max-w-full mx-auto rounded-2xl overflow-hidden bg-slate-950 mb-1.5"
             style={{
               boxShadow:
                 '1px 1px 0 #b7d2ce, 2px 2px 0 #a3c4bf, 3px 3px 0 #8fb5b0, 4px 4px 0 #7ba6a1, 5px 5px 0 #6a9893, 10px 16px 26px rgba(0,0,0,0.35)',
             }}
           >
-            <canvas ref={canvasRef} className="w-full max-h-[44vh] object-contain block" />
+            <canvas ref={canvasRef} className="block max-w-full max-h-[44vh] w-auto h-auto" />
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 rounded-2xl"

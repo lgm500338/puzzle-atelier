@@ -1,0 +1,31 @@
+<!-- 앱 시작 로딩 화면: 검정 배경 + 작은 아이콘 + 5칸 로딩바 (copy-web.js가 앱에만 넣어요, 웹사이트엔 없음). 아이폰 시작 화면(LaunchScreen.storyboard)도 같은 검정 배경·같은 자리 80pt 아이콘 -->
+<div id="app-loader" aria-hidden="true"><img src="/splash-logo.png" alt=""><div class="bar"><i></i><i></i><i></i><i></i><i></i></div></div>
+<style>
+#app-loader{position:fixed;inset:0;z-index:2147483647;background:#000;transition:opacity .2s ease}
+#app-loader img{position:absolute;left:50%;top:50%;width:80px;height:80px;margin:-40px 0 0 -40px;display:block}
+#app-loader .bar{position:absolute;left:50%;top:calc(50% + 66px);transform:translateX(-50%);display:flex;gap:6px}
+#app-loader i{display:block;width:20px;height:8px;border-radius:4px;background:#2a2a2a;transition:background .12s,box-shadow .12s}
+#app-loader i.on{background:#F59E0B;box-shadow:0 0 8px #F59E0B80}
+</style>
+<script>
+(function(){
+  var L=document.getElementById('app-loader'),S=L.querySelectorAll('i'),k=0,started=0,C=window.Capacitor;
+  // 안드로이드·아이폰 앱에서만 보여요 (웹은 바로 지움)
+  var plat=C&&C.getPlatform&&C.getPlatform();
+  if(plat!=='android'&&plat!=='ios'){L.remove();return;}
+  function start(){
+    if(started)return;started=1;
+    // 로딩 화면이 그려진 뒤 시작 화면(같은 검정 배경·같은 자리 아이콘)을 바로 닫아요
+    requestAnimationFrame(function(){requestAnimationFrame(function(){
+      try{var P=C.Plugins;if(P&&P.SplashScreen)P.SplashScreen.hide({fadeOutDuration:0});}catch(e){}
+      var t=setInterval(function(){
+        S[k++].className='on';
+        if(k>=S.length){clearInterval(t);setTimeout(function(){L.style.opacity='0';setTimeout(function(){L.remove();},250);},150);}
+      },140);
+    });});
+  }
+  var img=L.querySelector('img');
+  if(img.decode)img.decode().then(start,start);else start();
+  setTimeout(start,300);
+})();
+</script>

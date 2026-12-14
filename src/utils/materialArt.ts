@@ -4,6 +4,8 @@
  * Everything runs locally on a canvas — no server, no API.
  */
 
+import { isNativeApp, nativeShareBlob } from './native';
+
 export type MaterialStyle = 'original' | 'jigsaw' | 'tile' | 'glass' | 'wood' | 'gold';
 
 export const MATERIAL_STYLES: MaterialStyle[] = ['original', 'jigsaw', 'tile', 'glass', 'wood', 'gold'];
@@ -570,6 +572,11 @@ export function canvasToBlob(canvas: HTMLCanvasElement, type = 'image/png', qual
 }
 
 export function downloadBlob(blob: Blob, filename: string) {
+  // 아이폰 앱 안에서는 다운로드 대신 공유 시트(이미지 저장 포함)를 열어요.
+  if (isNativeApp()) {
+    void nativeShareBlob(blob, filename);
+    return;
+  }
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -591,6 +598,10 @@ export async function shareImageBlob(
   title: string,
   text: string
 ): Promise<'shared' | 'cancelled' | 'downloaded'> {
+  if (isNativeApp()) {
+    const r = await nativeShareBlob(blob, filename, title, text);
+    return r === 'failed' ? 'downloaded' : r;
+  }
   const file = new File([blob], filename, { type: blob.type });
   const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
   if (typeof nav.share === 'function' && nav.canShare?.({ files: [file] })) {

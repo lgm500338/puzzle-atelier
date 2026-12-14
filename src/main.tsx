@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
+import { isNativeApp } from './utils/native';
 
 if ('caches' in window) {
   caches
@@ -15,7 +16,8 @@ if ('caches' in window) {
     .catch(() => {});
 }
 
-if ('serviceWorker' in navigator) {
+// 아이폰 앱 안에서는 서비스워커가 필요 없어요 (파일이 앱 안에 들어 있음)
+if ('serviceWorker' in navigator && !isNativeApp()) {
   window.addEventListener('load', () => {
     navigator.serviceWorker
       .register('/sw.js', { updateViaCache: 'none' })

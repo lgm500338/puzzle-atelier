@@ -15,6 +15,7 @@ import {
   renderMaterialArtwork,
   shareImageBlob,
 } from '../utils/materialArt';
+import { isNativeApp } from '../utils/native';
 
 interface VictoryTimelapseModalProps {
   puzzleTitle: string;
@@ -481,7 +482,8 @@ const SaveShareSheet: React.FC<SaveShareSheetProps> = ({
     try {
       const blob = await makeFullBlob(style);
       downloadBlob(blob, fileName(blob));
-      showToast(t.savedToast);
+      // 아이폰 앱에서는 공유 시트가 열려서 "이미지 저장"으로 저장해요 (저장 완료 안내는 생략)
+      if (!isNativeApp()) showToast(t.savedToast);
     } finally {
       setBusy(null);
     }

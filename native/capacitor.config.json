@@ -1,0 +1,19 @@
+{
+  "appId": "net.ideafusionlab.puzzle",
+  "appName": "퍼즐 아틀리에",
+  "webDir": "www",
+  "backgroundColor": "#0f141e",
+  "ios": {
+    "backgroundColor": "#0f141e",
+    "contentInset": "never"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1500,
+      "launchAutoHide": true,
+      "launchFadeOutDuration": 150,
+      "backgroundColor": "#000000",
+      "showSpinner": false
+    }
+  }
+}
